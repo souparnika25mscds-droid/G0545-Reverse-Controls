@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G0545: REVERSE CONTROLS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <div class="game-viewport" id="gameViewport">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- Inversion Warning & Screen Effect Overlay -->
+      <div id="inversionOverlay" class="inversion-overlay hidden" aria-hidden="true"></div>
+      <div id="inversionBanner" class="inversion-banner hidden" aria-live="polite"></div>
+
+      <!-- In-Game HUD -->
+      <header id="hud" class="hud hidden">
+        <div class="hud-left">
+          <div class="hud-chip">
+            <span class="hud-label">LEVEL</span>
+            <span id="hudLevel" class="hud-value">1 / 5</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">SCORE</span>
+            <span id="hudScore" class="hud-value">0</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimer" class="hud-value">00:00</span>
+          </div>
+          <div class="hud-chip">
+            <span class="hud-label">LIVES</span>
+            <span id="hudLives" class="hud-value hearts">♥♥♥♥</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hudModeBadge" class="mode-badge normal">
+            <span class="mode-dot"></span>
+            <span id="hudModeText">NORMAL</span>
+          </div>
+          <div class="countdown-wrap">
+            <div class="countdown-meta">
+              <span class="hud-label">NEXT FLIP</span>
+              <span id="hudCountdown" class="hud-value">10.0s</span>
+            </div>
+            <div class="countdown-track">
+              <div id="hudCountdownBar" class="countdown-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-chip checkpoint-chip">
+            <span class="hud-label">CHECKPOINT</span>
+            <span id="hudCheckpoint" class="hud-value">NONE</span>
+          </div>
+          <div class="hud-chip progress-chip">
+            <span class="hud-label">PROGRESS</span>
+            <div class="progress-track">
+              <div id="hudProgressBar" class="progress-fill"></div>
+            </div>
+            <span id="hudProgressText" class="hud-value">0%</span>
+          </div>
+          <button id="hudSoundBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="hudPauseBtn" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+        </div>
+      </header>
+
+      <!-- 1. MAIN MENU -->
+      <section id="screenMenu" class="screen active">
+        <div class="panel menu-panel">
+          <div class="logo-row">
+            <img src="assets/logo.svg" alt="G0545 Logo" class="game-logo">
+            <div class="title-block">
+              <span class="subtitle-tag">NEON PROTOCOL // SECTOR G0545</span>
+              <h1 class="game-title">G0545: <span class="accent-cyan">REVERSE</span> <span class="accent-pink">CONTROLS</span></h1>
+            </div>
+          </div>
+          <p class="menu-tagline">Adapt before the polarity flips. Survive five neon sectors where Left becomes Right.</p>
+          <div class="menu-actions">
+            <button id="btnPlay" class="btn btn-primary">▶ PLAY GAME</button>
+            <button id="btnLevelSelect" class="btn btn-secondary">🗺 LEVEL SELECTION</button>
+            <button id="btnInstructions" class="btn btn-secondary">📖 INSTRUCTIONS</button>
+            <button id="btnSettings" class="btn btn-secondary">⚙ SETTINGS</button>
+            <button id="btnMenuSound" class="btn btn-ghost">🔊 SOUND: ON</button>
+          </div>
+          <div class="menu-footer">
+            <span>Controls: A / D or ← / → to Move • W / ↑ / Space to Jump • P / Esc Pause • R Restart</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LEVEL SELECTION -->
+      <section id="screenLevelSelect" class="screen">
+        <div class="panel wide-panel">
+          <div class="panel-header">
+            <h2>SELECT SECTOR</h2>
+            <span id="unlockedSummary" class="badge-pill">1 / 5 UNLOCKED</span>
+          </div>
+          <div id="levelGrid" class="level-grid"></div>
+          <div class="panel-actions">
+            <button id="btnLevelSelectBack" class="btn btn-secondary">← BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INSTRUCTIONS -->
+      <section id="screenInstructions" class="screen">
+        <div class="panel wide-panel">
+          <div class="panel-header">
+            <h2>HOW TO PLAY</h2>
+            <span class="badge-pill">MISSION BRIEFING</span>
+          </div>
+          <div class="instructions-grid">
+            <div class="info-card">
+              <h3>⌨ CONTROLS</h3>
+              <ul>
+                <li><kbd>A</kbd> / <kbd>←</kbd> — Move Left (Right when Reversed)</li>
+                <li><kbd>D</kbd> / <kbd>→</kbd> — Move Right (Left when Reversed)</li>
+                <li><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> — Jump</li>
+                <li><kbd>P</kbd> / <kbd>Esc</kbd> — Pause / Resume</li>
+                <li><kbd>R</kbd> — Quick Restart Level</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>⚡ REVERSE CONTROL SYSTEM</h3>
+              <p>Every few seconds, the polarity timer reaches zero and <strong>flips your horizontal controls</strong>. Watch the HUD countdown and listen for the warning ticks in the final 2 seconds!</p>
+              <p class="tip-text">Tip: Jumping is never reversed, and surviving each inversion awards bonus points.</p>
+            </div>
+            <div class="info-card">
+              <h3>🧱 PLATFORMS & HAZARDS</h3>
+              <ul>
+                <li><span class="dot cyan"></span> <strong>Cyan</strong>: Stable & Moving platforms</li>
+                <li><span class="dot amber"></span> <strong>Amber</strong>: Disappearing or Falling platforms</li>
+                <li><span class="dot pink"></span> <strong>Magenta/Red</strong>: Spikes, Drones, Lasers & Spinners</li>
+                <li><span class="dot green"></span> <strong>Green Flag</strong>: Checkpoint (saves respawn & adds +250)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="btnInstructionsBack" class="btn btn-secondary">← BACK TO MENU</button>
+            <button id="btnInstructionsPlay" class="btn btn-primary">▶ START PLAYING</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS SCREEN -->
+      <section id="screenSettings" class="screen">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>SETTINGS</h2>
+            <span class="badge-pill">SYSTEM CONFIG</span>
+          </div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <div>
+                <strong>Sound Effects & Music</strong>
+                <p>Synthesized neon audio & inversion warning cues</p>
+              </div>
+              <button id="btnSettingSound" class="btn btn-toggle">ON</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Reduced Screen Flash</strong>
+                <p>Softens the screen pulse during control inversions</p>
+              </div>
+              <button id="btnSettingFlash" class="btn btn-toggle">OFF</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Reset Saved Progress</strong>
+                <p>Clears unlocked levels and best scores from localStorage</p>
+              </div>
+              <button id="btnResetProgress" class="btn btn-danger">RESET</button>
+            </div>
+          </div>
+          <div id="resetConfirmMsg" class="status-msg hidden">Progress cleared! Only Level 1 is unlocked.</div>
+          <div class="panel-actions">
+            <button id="btnSettingsBack" class="btn btn-secondary">← BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PAUSE MENU -->
+      <section id="screenPaused" class="screen">
+        <div class="panel">
+          <h2>GAME PAUSED</h2>
+          <p id="pauseLevelName" class="panel-subtitle">Level 1 – Control Academy</p>
+          <div class="menu-actions">
+            <button id="btnResume" class="btn btn-primary">▶ RESUME</button>
+            <button id="btnPauseRestart" class="btn btn-secondary">↻ RESTART LEVEL</button>
+            <button id="btnPauseSound" class="btn btn-ghost">🔊 SOUND: ON</button>
+            <button id="btnPauseLevelSelect" class="btn btn-secondary">🗺 LEVEL SELECTION</button>
+            <button id="btnPauseMenu" class="btn btn-danger">⌂ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. LEVEL COMPLETE -->
+      <section id="screenLevelComplete" class="screen">
+        <div class="panel">
+          <span class="subtitle-tag accent-cyan">SECTOR CLEARED</span>
+          <h2>LEVEL COMPLETE!</h2>
+          <p id="completeLevelTitle" class="panel-subtitle">Level 1 – Control Academy</p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="completeScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME</span>
+              <span id="completeTime" class="stat-val">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME BONUS</span>
+              <span id="completeBonus" class="stat-val">+0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">BEST SCORE</span>
+              <span id="completeBest" class="stat-val">0</span>
+            </div>
+          </div>
+          <div class="menu-actions row-actions">
+            <button id="btnNextLevel" class="btn btn-primary">NEXT LEVEL ▶</button>
+            <button id="btnCompleteReplay" class="btn btn-secondary">↻ REPLAY</button>
+            <button id="btnCompleteLevels" class="btn btn-secondary">🗺 LEVELS</button>
+            <button id="btnCompleteMenu" class="btn btn-ghost">⌂ MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. GAME OVER -->
+      <section id="screenGameOver" class="screen">
+        <div class="panel">
+          <span class="subtitle-tag accent-pink">SIGNAL LOST</span>
+          <h2>GAME OVER</h2>
+          <p id="gameOverReason" class="panel-subtitle">You ran out of lives.</p>
+          <div class="stats-grid two-col">
+            <div class="stat-box">
+              <span class="stat-label">FINAL SCORE</span>
+              <span id="gameOverScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME SURVIVED</span>
+              <span id="gameOverTime" class="stat-val">00:00</span>
+            </div>
+          </div>
+          <div class="menu-actions row-actions">
+            <button id="btnRetry" class="btn btn-primary">↻ TRY AGAIN</button>
+            <button id="btnGameOverLevels" class="btn btn-secondary">🗺 LEVEL SELECT</button>
+            <button id="btnGameOverMenu" class="btn btn-ghost">⌂ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FINAL VICTORY -->
+      <section id="screenVictory" class="screen">
+        <div class="panel victory-panel">
+          <span class="subtitle-tag accent-cyan">ALL SECTORS CONQUERED</span>
+          <h2 class="victory-title">REVERSE MASTER!</h2>
+          <p class="panel-subtitle">You mastered all five sectors and conquered the G0545 Reverse Control Protocol.</p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">LEVEL 5 SCORE</span>
+              <span id="victoryLevelScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TOTAL BEST</span>
+              <span id="victoryTotalScore" class="stat-val">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">CLEAR TIME</span>
+              <span id="victoryTime" class="stat-val">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">STATUS</span>
+              <span class="stat-val accent-cyan">100%</span>
+            </div>
+          </div>
+          <div class="menu-actions row-actions">
+            <button id="btnVictoryPlayAgain" class="btn btn-primary">▶ PLAY AGAIN</button>
+            <button id="btnVictoryLevels" class="btn btn-secondary">🗺 LEVEL SELECT</button>
+            <button id="btnVictoryMenu" class="btn btn-ghost">⌂ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
