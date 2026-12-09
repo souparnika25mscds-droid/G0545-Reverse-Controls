@@ -5,7 +5,7 @@ game description
 
  
 
- reflexes, timing, coordination, and ability to adapt to changing controls.
+coordination, and ability to adapt to changing controls.
 game play objective
 controls
 core mechanic
