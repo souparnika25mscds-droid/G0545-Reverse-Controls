@@ -7,5 +7,5 @@
 
 
 
-controls
+
 core mechanic
