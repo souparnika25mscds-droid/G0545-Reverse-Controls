@@ -1,7 +1,7 @@
 # G0545-Reverse-Controls
 2D HTML5 Canvas Platformer Game with Periodic Reverse Controls
 game description
-  players control a character through different platforms, obstacles, and challenging environments. The main challenge is that the movement controls periodically reverse during gameplay.
+  , obstacles, and challenging environments. The main challenge is that the movement controls periodically reverse during gameplay.
 
 Players must navigate through platforms, avoid obstacles, overcome challenges, and reach the destination while adapting to unexpected changes in movement direction.
 
