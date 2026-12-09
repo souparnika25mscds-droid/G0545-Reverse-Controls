@@ -3,3 +3,4 @@
 game description
 game play objective
 controls
+core mechanic
