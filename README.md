@@ -5,7 +5,7 @@ game description
 
  
 
-coordination, and ability to adapt to changing controls.
+and ability to adapt to changing controls.
 game play objective
 controls
 core mechanic
