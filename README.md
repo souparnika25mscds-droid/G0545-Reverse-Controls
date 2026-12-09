@@ -5,7 +5,7 @@ game description
 
  
 
-The game tests the player's reflexes, timing, coordination, and ability to adapt to changing controls.
+ reflexes, timing, coordination, and ability to adapt to changing controls.
 game play objective
 controls
 core mechanic
