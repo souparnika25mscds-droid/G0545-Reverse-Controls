@@ -1,3 +1,4 @@
 # G0545-Reverse-Controls
 2D HTML5 Canvas Platformer Game with Periodic Reverse Controls
 game description
+game play objective
